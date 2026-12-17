@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2423">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Challenge">
+<title>Liegestütz-Challenge 2027</title>
+<meta name="claude:search" content="A two-person push-up challenge app for the year 2027. Each player logs push-ups with quick buttons or a number field and sees the live score and gap to the rival on a split teal and orange screen. A history view lists every log by day with edit and delete. Also known as a push-up tracker, workout duel or fitness leaderboard.">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --top:#0F2423; --topAc:#19C7C1; --topSub:#9FC9C7;
+  --bot:#FF6A1A; --ink:#0B0B0C; --sub:#3B1704; --lead:#F5F5F4;
+  --logBg:#0B0B0C; --card:#1A1A1A; --muted:#A9A9B2; --danger:#FF8A8A;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--top);font-family:Outfit,system-ui,-apple-system,sans-serif;color:#F5F5F4}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+:focus-visible{outline:3px solid #F5F5F4;outline-offset:2px}
+
+/* ---------- Wer bist du ---------- */
+#setup{min-height:100dvh;padding:calc(64px + var(--st)) 24px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px;background:#0B0B0C}
+#setup .kicker{font-size:15px;font-weight:600;color:#A9A9B2}
+#setup h1{margin:0 0 18px;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:-1px;color:#F5F5F4}
+#setup button{height:88px;border-radius:28px;border:0;font-size:26px;font-weight:800;text-align:left;padding:0 26px;display:flex;align-items:center;justify-content:space-between}
+#setup button.a{background:#FF6A1A;color:#0B0B0C}
+#setup button.b{background:#19C7C1;color:#0B0B0C}
+#setup p{margin:auto 0 0;font-size:14px;color:#A9A9B2}
+
+/* ---------- Startseite ---------- */
+#home{height:100dvh;display:flex;flex-direction:column;background:var(--bot);overflow:hidden}
+.top{position:relative;flex:0 0 auto;height:clamp(250px,38dvh,360px);padding:calc(56px + var(--st)) 24px 40px;background:var(--top);display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.topbar{position:absolute;left:24px;right:20px;top:calc(12px + var(--st));display:flex;align-items:center;justify-content:space-between;height:44px}
+.topbar span{font-size:14px;font-weight:600;color:var(--topSub)}
+.histbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--ink);color:var(--bot);display:flex;align-items:center;justify-content:center}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top .name{font-size:18px;font-weight:600;color:var(--topAc)}
+.top .today{font-size:14px;color:var(--topSub)}
+.big{font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.top .big{font-size:84px;letter-spacing:-3px;color:var(--topAc)}
+.badgewrap{position:relative;z-index:2;height:0;display:flex;justify-content:center}
+.badge{transform:translateY(-50%);display:flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:var(--ink);color:#fff;font-size:20px;font-weight:800;box-shadow:0 0 0 4px var(--lead);white-space:nowrap;transition:box-shadow .3s}
+.badge svg{color:var(--lead)}
+.badge svg{flex-shrink:0;transition:transform .3s}
+.badge.down svg{transform:rotate(180deg)}
+.badge.tie svg{display:none}
+.badge.pulse{animation:pulse .9s ease-out}
+@keyframes pulse{0%{transform:translateY(-50%) scale(1)}30%{transform:translateY(-50%) scale(1.15)}100%{transform:translateY(-50%) scale(1)}}
+.bottom{flex:1;min-height:0;padding:44px 24px calc(20px + var(--sb));color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.bottom .name{font-size:18px;font-weight:700}
+.bottom .today{font-size:14px;font-weight:500;color:var(--sub)}
+.bottom .big{font-size:96px;letter-spacing:-4px}
+.bottom .big.bump{animation:bump .35s ease-out}
+@keyframes bump{50%{transform:scale(1.06)}}
+.spacer{flex:1;min-height:12px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{height:56px;border-radius:28px;border:0;background:var(--ink);color:var(--bot);font-size:18px;font-weight:700;transition:transform .1s}
+.quick button:active,.send:active{transform:scale(.94)}
+#addForm{margin-top:10px;display:flex;align-items:center;height:64px;padding:6px 6px 6px 22px;border-radius:32px;background:var(--ink)}
+#amount{flex:1;min-width:0;height:52px;border:0;background:transparent;color:#fff;font-size:18px;font-weight:600}
+#amount::placeholder{color:#FFFFFF99}
+#amount:focus{outline:none}
+#addForm:focus-within{box-shadow:0 0 0 3px #F5F5F4}
+.send{height:52px;flex-shrink:0;padding:0 20px;border-radius:26px;border:0;background:var(--bot);color:var(--ink);font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;transition:transform .1s}
+
+/* ---------- Verlauf ---------- */
+#log{min-height:100dvh;background:var(--logBg);padding:calc(16px + var(--st)) 20px calc(32px + var(--sb));display:flex;flex-direction:column;gap:18px}
+#log header{display:flex;align-items:center;gap:12px;padding-top:4px}
+.back{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:#F5F5F4;display:flex;align-items:center;justify-content:center}
+#log h1{margin:0;font-size:26px;font-weight:700}
+.summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:18px 20px;border-radius:24px;background:var(--bot);color:var(--ink)}
+.summary .lbl{font-size:14px;font-weight:600;color:var(--sub)}
+.summary .big{font-size:44px;letter-spacing:-1.5px}
+.summary .stats{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;color:var(--sub);text-align:right}
+.group{display:flex;flex-direction:column;gap:6px}
+.ghead{display:flex;justify-content:space-between;padding:0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.entry{display:flex;align-items:center;gap:4px;min-height:56px;padding:6px 6px 6px 18px;border-radius:18px;background:var(--card)}
+.entry .amt{flex:1;font-size:18px;font-weight:700}
+.entry .time{font-size:14px;font-weight:500;color:var(--muted)}
+.icon{width:44px;height:44px;border:0;border-radius:14px;background:transparent;color:#C9C9D1;display:flex;align-items:center;justify-content:center}
+.icon.del{color:var(--danger)}
+.confirm{height:44px;padding:0 14px;border-radius:14px;border:0;background:var(--danger);color:#2A0505;font-size:15px;font-weight:700}
+.entry.editing{padding-left:12px;gap:8px;box-shadow:inset 0 0 0 2px var(--bot)}
+.entry.editing input{width:86px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;padding:0 12px;font-size:18px;font-weight:700}
+.entry.editing .time{flex:1}
+.save{height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--bot);color:var(--ink);font-size:15px;font-weight:700}
+.empty{padding:40px 12px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
+.switch{margin-top:8px;align-self:center;background:transparent;border:0;color:var(--muted);font-size:14px;text-decoration:underline;padding:12px;min-height:44px}
+
+/* ---------- Hinweise ---------- */
+#toast{position:fixed;left:50%;top:calc(68px + var(--st));transform:translate(-50%,-20px);opacity:0;pointer-events:none;max-width:calc(100% - 40px);padding:14px 20px;border-radius:18px;background:#F5F5F4;color:var(--ink);font-size:16px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;z-index:10;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-height:700px){
+  .top .big{font-size:64px}.bottom .big{font-size:76px}
+  .top{padding-bottom:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Wer bist du? (nur beim ersten Öffnen) -->
+<section id="setup" class="hidden" aria-labelledby="setupTitle">
+  <span class="kicker">Liegestütz-Challenge 2027</span>
+  <h1 id="setupTitle">Wer bist du?</h1>
+  <button class="a" data-me="johann">Johann <span aria-hidden="true">→</span></button>
+  <button class="b" data-me="christopher">Christopher <span aria-hidden="true">→</span></button>
+  <p>Das wird nur einmal gefragt und auf diesem Handy gespeichert.</p>
+</section>
+
+<!-- Startseite -->
+<main id="home" class="hidden">
+  <section class="top">
+    <div class="topbar">
+      <span id="dayLabel">Challenge 2027</span>
+      <button id="openLog" class="histbtn" aria-label="Verlauf öffnen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+    </div>
+    <div class="row"><span class="name" id="rivalName">…</span><span class="today" id="rivalToday">heute +0</span></div>
+    <span class="big" id="rivalTotal">0</span>
+  </section>
+
+  <div class="badgewrap">
+    <span class="badge tie" id="badge" role="status" aria-live="polite">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <span id="badgeText">Gleichstand</span>
+    </span>
+  </div>
+
+  <section class="bottom">
+    <div class="row"><span class="name" id="meName">Du</span><span class="today" id="meToday">heute +0</span></div>
+    <span class="big" id="meTotal">0</span>
+    <div class="spacer"></div>
+    <div class="quick">
+      <button data-add="10">+10</button>
+      <button data-add="20">+20</button>
+      <button data-add="25">+25</button>
+      <button data-add="50">+50</button>
+    </div>
+    <form id="addForm" autocomplete="off">
+      <label for="amount" class="sr">Eigene Anzahl</label>
+      <input id="amount" type="number" inputmode="numeric" min="1" max="500" placeholder="Eigene Anzahl" enterkeyhint="send">
+      <button type="submit" class="send">Senden
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+</main>
+
+<!-- Verlauf -->
+<section id="log" class="hidden" aria-labelledby="logTitle">
+  <header>
+    <button class="back" id="closeLog" aria-label="Zurück zur Startseite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 id="logTitle">Mein Verlauf</h1>
+  </header>
+  <div class="summary">
+    <div style="display:flex;flex-direction:column">
+      <span class="lbl" id="sumLabel">Gesamt 2027</span>
+      <span class="big" id="sumTotal">0</span>
+    </div>
+    <div class="stats"><span id="sumAvg">Ø 0 pro Tag</span><span id="sumBest">Bester Tag: 0</span></div>
+  </div>
+  <div id="groups"></div>
+  <button class="switch" id="switchUser">Nicht du? Person wechseln</button>
+</section>
+
+<div id="toast"></div>
+
+<script type="module">
+/* =========================================================
+   EINSTELLUNGEN – hier eure Supabase-Daten eintragen.
+   Leer lassen = Demo-Modus (nur auf diesem Gerät, zum Testen).
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://efdfmbhpxieahvqzlqvt.supabase.co',
+  SUPABASE_ANON_KEY: 'HIER_KEY_EINFUEGEN',   // der "anon public" bzw. "publishable" Key aus Supabase
+  PLAYERS: { johann: 'Johann', christopher: 'Christopher' },
+  // Farbe jedes Spielers: color = Hauptfarbe, sub = Schrift auf der Hauptfarbe,
+  // dark = Hintergrund, wenn er oben steht, soft = kleine Schrift oben
+  COLORS: {
+    johann:      { color: '#FF6A1A', sub: '#3B1704', dark: '#2A1408', soft: '#F2B48F' },
+    christopher: { color: '#19C7C1', sub: '#08403E', dark: '#0F2423', soft: '#9FC9C7' },
+  },
+  START: new Date(2027, 0, 1),   // 1. Jänner 2027, 00:00
+  END:   new Date(2028, 0, 1),   // 1. Jänner 2028, 00:00
+  MAX_PER_ENTRY: 500,
+};
+
+/* ---------- Helfer ---------- */
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString('de-DE');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const ids = Object.keys(CONFIG.PLAYERS);
+const other = (p) => ids.find((x) => x !== p);
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function buzz() { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+
+/* ---------- Wer benutzt die App? ---------- */
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+const urlMe = new URLSearchParams(location.search).get('ich');
+if (urlMe && CONFIG.PLAYERS[urlMe.toLowerCase()]) store('lc_me', urlMe.toLowerCase());
+let me = load('lc_me');
+if (!CONFIG.PLAYERS[me]) me = null;
+
+/* ---------- Datenspeicher ---------- */
+const useSupabase = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== 'HIER_KEY_EINFUEGEN');
+let api;
+
+if (useSupabase) {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  api = {
+    async all() {
+      let rows = [], from = 0;
+      for (;;) {
+        const { data, error } = await sb.from('logs').select('id,person,amount,created_at')
+          .order('created_at', { ascending: true }).range(from, from + 999);
+        if (error) throw error;
+        rows = rows.concat(data);
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      return rows;
+    },
+    async add(person, amount) {
+      const { data, error } = await sb.from('logs').insert({ person, amount }).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async update(id, amount) {
+      const { error } = await sb.from('logs').update({ amount }).eq('id', id);
+      if (error) throw error;
+    },
+    async remove(id) {
+      const { error } = await sb.from('logs').delete().eq('id', id);
+      if (error) throw error;
+    },
+    live(onChange) {
+      sb.channel('logs-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, onChange)
+        .subscribe();
+    },
+  };
+} else {
+  // Demo: alles nur lokal auf diesem Gerät, der Gegner hat ein paar Beispiel-Einträge
+  const KEY = 'lc_demo_logs';
+  const read = () => { try { return JSON.parse(load(KEY) || '[]'); } catch (e) { return []; } };
+  const write = (rows) => store(KEY, JSON.stringify(rows));
+  const seed = () => {
+    if (load(KEY)) return;
+    const rows = [], now = Date.now();
+    const rival = other(me || ids[0]);
+    [40, 25, 60, 30, 50, 20, 45].forEach((a, i) => {
+      rows.push({ id: 'd' + i, person: rival, amount: a, created_at: new Date(now - (i * 0.6 + 0.2) * 86400000).toISOString() });
+    });
+    write(rows);
+  };
+  api = {
+    async all() { if (me) seed(); return read().sort((a, b) => a.created_at.localeCompare(b.created_at)); },
+    async add(person, amount) {
+      const row = { id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), person, amount, created_at: new Date().toISOString() };
+      write([...read(), row]);
+      return row;
+    },
+    async update(id, amount) { write(read().map((r) => (r.id === id ? { ...r, amount } : r))); },
+    async remove(id) { write(read().filter((r) => r.id !== id)); },
+    live() {},
+  };
+}
+
+/* ---------- Zustand ---------- */
+let logs = [];
+let editingId = null;
+let confirmId = null, confirmTimer;
+const shown = { me: 0, rival: 0 };
+
+function counted() {
+  const now = new Date();
+  if (now < CONFIG.START) return logs; // Testphase vor dem Start: alles zählt
+  return logs.filter((l) => { const d = new Date(l.created_at); return d >= CONFIG.START && d < CONFIG.END; });
+}
+function totals() {
+  const today = dayKey(new Date());
+  const t = {};
+  ids.forEach((p) => (t[p] = { total: 0, today: 0 }));
+  counted().forEach((l) => {
+    if (!t[l.person]) return;
+    t[l.person].total += l.amount;
+    if (dayKey(new Date(l.created_at)) === today) t[l.person].today += l.amount;
+  });
+  return t;
+}
+function leader(t) {
+  const a = t[me].total, b = t[other(me)].total;
+  return a === b ? null : a > b ? me : other(me);
+}
+
+/* ---------- Anzeige: Startseite ---------- */
+function animateNumber(el, key, to) {
+  const from = shown[key];
+  shown[key] = to;
+  setBigSize(el, to);
+  if (reduceMotion.matches || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 550;
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function setBigSize(el, n) {
+  const len = fmt(n).length;
+  el.style.fontSize = len >= 7 ? '64px' : len === 6 ? (el.id === 'meTotal' ? '80px' : '70px') : '';
+}
+
+function dayLabel() {
+  const now = new Date();
+  if (now < CONFIG.START) {
+    const days = Math.ceil((CONFIG.START - startOfDay(now)) / 86400000);
+    return `Challenge 2027 · Start in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`;
+  }
+  if (now >= CONFIG.END) return 'Challenge 2027 · beendet';
+  const n = Math.floor((startOfDay(now) - CONFIG.START) / 86400000) + 1;
+  return `Challenge 2027 · Tag ${n}`;
+}
+
+function renderHome() {
+  const t = totals(), rv = other(me);
+  $('dayLabel').textContent = dayLabel();
+  $('rivalName').textContent = CONFIG.PLAYERS[rv];
+  $('meName').textContent = 'Du · ' + CONFIG.PLAYERS[me];
+  $('rivalToday').textContent = 'heute +' + fmt(t[rv].today);
+  $('meToday').textContent = 'heute +' + fmt(t[me].today);
+  animateNumber($('rivalTotal'), 'rival', t[rv].total);
+  animateNumber($('meTotal'), 'me', t[me].total);
+
+  const badge = $('badge'), diff = Math.abs(t[me].total - t[rv].total), lead = leader(t);
+  badge.classList.remove('down', 'tie');
+  document.documentElement.style.setProperty('--lead', lead ? CONFIG.COLORS[lead].color : '#F5F5F4');
+  if (!lead) { badge.classList.add('tie'); $('badgeText').textContent = 'Gleichstand'; }
+  else if (lead === me) $('badgeText').textContent = `Du führst mit ${fmt(diff)}`;
+  else { badge.classList.add('down'); $('badgeText').textContent = `${CONFIG.PLAYERS[rv]} führt mit ${fmt(diff)}`; }
+}
+
+/* ---------- Anzeige: Verlauf ---------- */
+const ICON_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+function groupTitle(key) {
+  const today = startOfDay(new Date());
+  const [y, m, d] = key.split('-').map(Number);
+  const day = new Date(y, m - 1, d);
+  const diff = Math.round((today - day) / 86400000);
+  const label = day.toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'long' }).replace('.,', ',');
+  if (diff === 0) return 'Heute · ' + label;
+  if (diff === 1) return 'Gestern';
+  return label;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function renderLog() {
+  const mine = counted().filter((l) => l.person === me);
+  const total = mine.reduce((s, l) => s + l.amount, 0);
+  const byDay = new Map();
+  mine.forEach((l) => {
+    const k = dayKey(new Date(l.created_at));
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k).push(l);
+  });
+  const now = new Date();
+  const first = now < CONFIG.START
+    ? (mine.length ? startOfDay(new Date(mine[0].created_at)) : startOfDay(now))
+    : CONFIG.START;
+  const days = Math.max(1, Math.floor((startOfDay(now) - first) / 86400000) + 1);
+  let best = 0;
+  byDay.forEach((rows) => { best = Math.max(best, rows.reduce((s, l) => s + l.amount, 0)); });
+
+  $('sumLabel').textContent = now < CONFIG.START ? 'Gesamt bis jetzt' : 'Gesamt 2027';
+  $('sumTotal').textContent = fmt(total);
+  $('sumAvg').textContent = `Ø ${fmt(Math.round(total / days))} pro Tag`;
+  $('sumBest').textContent = `Bester Tag: ${fmt(best)}`;
+
+  const keys = [...byDay.keys()].sort().reverse();
+  if (!keys.length) {
+    $('groups').innerHTML = '<div class="empty">Noch nichts geloggt.<br>Zeit für die ersten Liegestütze.</div>';
+    return;
+  }
+  $('groups').innerHTML = keys.map((k) => {
+    const rows = byDay.get(k).slice().sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const sum = rows.reduce((s, l) => s + l.amount, 0);
+    return `<div class="group">
+      <div class="ghead"><span>${esc(groupTitle(k))}</span><span>${fmt(sum)}</span></div>
+      ${rows.map(entryHtml).join('')}
+    </div>`;
+  }).join('<div style="height:12px"></div>');
+
+  const edit = document.querySelector('.entry.editing input');
+  if (edit) { edit.focus(); edit.select(); }
+}
+function entryHtml(l) {
+  const time = new Date(l.created_at).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+  const id = esc(l.id);
+  if (l.id === editingId) {
+    return `<form class="entry editing" data-edit="${id}">
+      <label for="e-${id}" class="sr">Anzahl bearbeiten</label>
+      <input id="e-${id}" type="number" inputmode="numeric" min="1" max="${CONFIG.MAX_PER_ENTRY}" value="${l.amount}">
+      <span class="time">${time}</span>
+      <button type="submit" class="save">Speichern</button>
+    </form>`;
+  }
+  const del = l.id === confirmId
+    ? `<button class="confirm" data-act="del" data-id="${id}">Löschen?</button>`
+    : `<button class="icon del" data-act="del" data-id="${id}" aria-label="Eintrag +${l.amount} löschen">${ICON_TRASH}</button>`;
+  return `<div class="entry">
+    <span class="amt">+${fmt(l.amount)} <span class="time">· ${time}</span></span>
+    <button class="icon" data-act="edit" data-id="${id}" aria-label="Eintrag +${l.amount} bearbeiten">${ICON_PEN}</button>
+    ${del}
+  </div>`;
+}
+
+/* ---------- Ansichten ---------- */
+function applyColors() {
+  if (!me) return;
+  const m = CONFIG.COLORS[me], r = CONFIG.COLORS[other(me)], st = document.documentElement.style;
+  st.setProperty('--bot', m.color); st.setProperty('--sub', m.sub);
+  st.setProperty('--top', r.dark); st.setProperty('--topAc', r.color); st.setProperty('--topSub', r.soft);
+}
+function show(view) {
+  applyColors();
+  ['setup', 'home', 'log'].forEach((v) => $(v).classList.toggle('hidden', v !== view));
+  const topColor = me ? CONFIG.COLORS[other(me)].dark : '#0B0B0C';
+  document.querySelector('meta[name=theme-color]').content = view === 'home' ? topColor : '#0B0B0C';
+  document.body.style.background = view === 'home' ? topColor : '#0B0B0C';
+  if (view === 'home') renderHome();
+  if (view === 'log') { window.scrollTo(0, 0); renderLog(); }
+}
+function route() {
+  if (!me) return show('setup');
+  show(location.hash === '#verlauf' ? 'log' : 'home');
+}
+function render() {
+  if (!me) return;
+  if (!$('home').classList.contains('hidden')) renderHome();
+  if (!$('log').classList.contains('hidden')) renderLog();
+}
+
+/* ---------- Daten laden ---------- */
+let loading = false, again = false;
+async function refresh() {
+  if (loading) { again = true; return; }
+  loading = true;
+  try { logs = await api.all(); render(); }
+  catch (e) { console.error(e); toast('Keine Verbindung – Stand evtl. nicht aktuell'); }
+  finally { loading = false; if (again) { again = false; refresh(); } }
+}
+
+/* ---------- Aktionen ---------- */
+async function addLog(amount) {
+  amount = Math.round(Number(amount));
+  if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return false; }
+  if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return false; }
+  const before = leader(totals());
+  const temp = { id: 'tmp' + Date.now(), person: me, amount, created_at: new Date().toISOString() };
+  logs.push(temp);
+  render(); buzz();
+  $('meTotal').classList.remove('bump'); void $('meTotal').offsetWidth; $('meTotal').classList.add('bump');
+  const after = leader(totals());
+  if (after === me && before !== me) {
+    const b = $('badge'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+    toast(before ? `Überholt! Du liegst vor ${CONFIG.PLAYERS[other(me)]}` : 'Du gehst in Führung!');
+  } else toast(`+${fmt(amount)} geloggt`);
+  try {
+    const row = await api.add(me, amount);
+    logs = logs.map((l) => (l.id === temp.id ? row : l));
+  } catch (e) {
+    console.error(e);
+    logs = logs.filter((l) => l.id !== temp.id);
+    render();
+    toast('Speichern fehlgeschlagen – nochmal versuchen');
+    return false;
+  }
+  return true;
+}
+
+document.querySelectorAll('#setup [data-me]').forEach((b) => b.addEventListener('click', () => {
+  me = b.dataset.me;
+  store('lc_me', me);
+  shown.me = shown.rival = 0;
+  location.hash = '';
+  refresh().then(route);
+  route();
+}));
+
+document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addLog(b.dataset.add)));
+
+$('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const inp = $('amount');
+  if (await addLog(inp.value)) { inp.value = ''; document.activeElement && document.activeElement.blur(); }
+});
+
+$('openLog').addEventListener('click', () => { editingId = confirmId = null; location.hash = 'verlauf'; });
+$('closeLog').addEventListener('click', () => { if (history.length > 1 && location.hash === '#verlauf') history.back(); else location.hash = ''; });
+window.addEventListener('hashchange', route);
+
+$('switchUser').addEventListener('click', () => {
+  store('lc_me', undefined);
+  me = null;
+  location.hash = '';
+  route();
+});
+
+$('groups').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (btn.dataset.act === 'edit') { editingId = id; confirmId = null; renderLog(); return; }
+  if (btn.dataset.act === 'del') {
+    if (confirmId !== id) {
+      confirmId = id; editingId = null; renderLog();
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(() => { confirmId = null; renderLog(); }, 3000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    const backup = logs;
+    logs = logs.filter((l) => l.id !== id);
+    confirmId = null; render();
+    try { await api.remove(id); toast('Eintrag gelöscht'); }
+    catch (err) { console.error(err); logs = backup; render(); toast('Löschen fehlgeschlagen'); }
+  }
+});
+
+$('groups').addEventListener('submit', async (e) => {
+  const form = e.target.closest('form[data-edit]');
+  if (!form) return;
+  e.preventDefault();
+  const id = form.dataset.edit;
+  const amount = Math.round(Number(form.querySelector('input').value));
+  if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return; }
+  if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return; }
+  const backup = logs;
+  logs = logs.map((l) => (l.id === id ? { ...l, amount } : l));
+  editingId = null; render();
+  try { await api.update(id, amount); toast('Gespeichert'); }
+  catch (err) { console.error(err); logs = backup; render(); toast('Speichern fehlgeschlagen'); }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && editingId) { editingId = null; renderLog(); }
+});
+
+/* ---------- Live-Updates ---------- */
+let liveTimer;
+api.live(() => { clearTimeout(liveTimer); liveTimer = setTimeout(refresh, 300); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
+
+route();
+refresh();
+</script>
+</body>
+</html>
