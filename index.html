@@ -618,3 +618,4 @@ refresh();
 </html>
 <style>html.lock:has(#setup.hidden),html.lock:has(#setup.hidden) body{background:var(--bot)!important}</style>
 <style>#switchUser{display:none!important}</style><script>try{if(localStorage.getItem('lc_me')&&/[?&]ich=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}</script>
+<style>.histbtn{color:#F5F5F4!important}#switchUser{display:none!important}</style><script>try{var m=localStorage.getItem('lc_me'),u=new URL(location.href),q=u.searchParams.get('ich');if(m&&q&&q.toLowerCase()!==m){u.searchParams.set('ich',m);history.replaceState(null,'',u.href)}}catch(e){}</script>
