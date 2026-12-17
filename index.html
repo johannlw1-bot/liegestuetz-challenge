@@ -25,8 +25,11 @@
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--top);font-family:Outfit,system-ui,-apple-system,sans-serif;color:#F5F5F4}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:var(--top);font-family:Outfit,system-ui,-apple-system,sans-serif;color:#F5F5F4}
+html.lock,html.lock body{overflow:hidden}
+html.lock body{position:fixed;inset:0;width:100%}
 button,input{font-family:inherit}
+button{touch-action:manipulation}
 button{cursor:pointer}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -35,7 +38,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 :focus-visible{outline:3px solid #F5F5F4;outline-offset:2px}
 
 /* ---------- Wer bist du ---------- */
-#setup{min-height:100dvh;padding:calc(64px + var(--st)) 24px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px;background:#0B0B0C}
+#setup{position:fixed;inset:0;touch-action:none;padding:calc(64px + var(--st)) 24px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px;background:#0B0B0C}
 #setup .kicker{font-size:15px;font-weight:600;color:#A9A9B2}
 #setup h1{margin:0 0 18px;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:-1px;color:#F5F5F4}
 #setup button{height:88px;border-radius:28px;border:0;font-size:26px;font-weight:800;text-align:left;padding:0 26px;display:flex;align-items:center;justify-content:space-between}
@@ -44,7 +47,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 #setup p{margin:auto 0 0;font-size:14px;color:#A9A9B2}
 
 /* ---------- Startseite ---------- */
-#home{height:100dvh;display:flex;flex-direction:column;background:var(--bot);overflow:hidden}
+#home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;background:var(--bot);overflow:hidden}
 .top{position:relative;flex:0 0 auto;height:clamp(250px,38dvh,360px);padding:calc(56px + var(--st)) 24px 40px;background:var(--top);display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 .topbar{position:absolute;left:24px;right:20px;top:calc(12px + var(--st));display:flex;align-items:center;justify-content:space-between;height:44px}
 .topbar span{font-size:14px;font-weight:600;color:var(--topSub)}
@@ -241,10 +244,13 @@ const useSupabase = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && CONFIG
 let api;
 
 if (useSupabase) {
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  let sbPromise = null;
+  const client = () => sbPromise || (sbPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+    .then(({ createClient }) => createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY))
+    .catch((e) => { sbPromise = null; throw e; }));
   api = {
     async all() {
+      const sb = await client();
       let rows = [], from = 0;
       for (;;) {
         const { data, error } = await sb.from('logs').select('id,person,amount,created_at')
@@ -257,22 +263,25 @@ if (useSupabase) {
       return rows;
     },
     async add(person, amount) {
+      const sb = await client();
       const { data, error } = await sb.from('logs').insert({ person, amount }).select().single();
       if (error) throw error;
       return data;
     },
     async update(id, amount) {
+      const sb = await client();
       const { error } = await sb.from('logs').update({ amount }).eq('id', id);
       if (error) throw error;
     },
     async remove(id) {
+      const sb = await client();
       const { error } = await sb.from('logs').delete().eq('id', id);
       if (error) throw error;
     },
     live(onChange) {
-      sb.channel('logs-live')
+      client().then((sb) => sb.channel('logs-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, onChange)
-        .subscribe();
+        .subscribe((status) => { if (status === 'SUBSCRIBED') refresh(); })).catch(() => {});
     },
   };
 } else {
@@ -462,10 +471,13 @@ function applyColors() {
 }
 function show(view) {
   applyColors();
+  document.documentElement.classList.toggle('lock', view !== 'log');
   ['setup', 'home', 'log'].forEach((v) => $(v).classList.toggle('hidden', v !== view));
   const topColor = me ? CONFIG.COLORS[other(me)].dark : '#0B0B0C';
   document.querySelector('meta[name=theme-color]').content = view === 'home' ? topColor : '#0B0B0C';
-  document.body.style.background = view === 'home' ? topColor : '#0B0B0C';
+  const bg = view === 'home' ? topColor : '#0B0B0C';
+  document.documentElement.style.background = bg;
+  document.body.style.background = bg;
   if (view === 'home') renderHome();
   if (view === 'log') { window.scrollTo(0, 0); renderLog(); }
 }
@@ -549,6 +561,7 @@ $('groups').addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const id = btn.dataset.id;
+  if (id.startsWith('tmp')) { toast('Wird noch gespeichert …'); return; }
   if (btn.dataset.act === 'edit') { editingId = id; confirmId = null; renderLog(); return; }
   if (btn.dataset.act === 'del') {
     if (confirmId !== id) {
@@ -585,6 +598,13 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && editingId) { editingId = null; renderLog(); }
 });
 
+/* ---------- Kein Wischen auf der Startseite ---------- */
+document.addEventListener('touchmove', (e) => {
+  if (document.documentElement.classList.contains('lock')) e.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('focusout', () => { if (document.documentElement.classList.contains('lock')) setTimeout(() => window.scrollTo(0, 0), 50); });
+
 /* ---------- Live-Updates ---------- */
 let liveTimer;
 api.live(() => { clearTimeout(liveTimer); liveTimer = setTimeout(refresh, 300); });
@@ -596,4 +616,3 @@ refresh();
 </script>
 </body>
 </html>
-<style>html:has(#log.hidden),html:has(#log.hidden) body{height:100%;overflow:hidden;overscroll-behavior:none}html:has(#log.hidden) body{position:fixed;inset:0;width:100%}#home{touch-action:none}</style>
