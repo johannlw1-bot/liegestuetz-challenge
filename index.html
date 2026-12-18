@@ -122,7 +122,7 @@ html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translat
 
 <!-- Wer bist du? (nur beim ersten Öffnen) -->
 <section id="setup" class="hidden" aria-labelledby="setupTitle">
-  <span class="kicker">Liegestütz-Challenge 2027</span>
+  <span class="kicker">Push Up Challenge 2027</span>
   <h1 id="setupTitle">Wer bist du?</h1>
   <div id="setupButtons" style="display:flex;flex-direction:column;gap:10px"></div>
   <p>Das wird nur einmal gefragt und lässt sich danach nicht mehr ändern.</p>
@@ -363,29 +363,29 @@ function standings(t) {
 
 /* ---------- Anzeige: Startseite ---------- */
 function dayLabel() {
-  const now = new Date();
-  if (now < CONFIG.START) {
-    const days = Math.ceil((CONFIG.START - startOfDay(now)) / 86400000);
-    return `Challenge 2027 · Start in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`;
-  }
-  if (now >= CONFIG.END) return 'Challenge 2027 · beendet';
-  return `Challenge 2027 · Tag ${Math.floor((startOfDay(now) - CONFIG.START) / 86400000) + 1}`;
+  return 'Push Up Challenge 2027';
 }
 
 const CROWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Führt"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5L3 7z"/></svg>';
 
 /* ---------- Rennen-Diagramm: Gesamtstand der letzten 14 Tage ---------- */
-const DAYS = 14;
-function series() {
+function chartStart() {
+  // Die letzten 14 Tage (heute mitgezählt)
   const today = startOfDay(new Date());
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13);
+}
+function series() {
+  const first = chartStart(), today = startOfDay(new Date());
+  // Punkt 0 = Stand vor 14 Tagen, danach je ein Punkt pro Tagesende bis heute
+  const n = Math.round((today - first) / 86400000) + 2;
   const ends = [];
-  for (let i = DAYS - 1; i >= 0; i--) ends.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + 1));
-  const out = {};
+  for (let i = 0; i < n; i++) ends.push(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i));
+  const out = { days: n, first };
   ids.forEach((p) => (out[p] = ends.map(() => 0)));
   for (const l of counted()) {
     if (!out[l.person]) continue;
     const t = new Date(l.created_at);
-    for (let i = 0; i < ends.length; i++) if (t < ends[i]) out[l.person][i] += l.amount;
+    for (let i = 0; i < n; i++) if (t < ends[i]) out[l.person][i] += l.amount;
   }
   return out;
 }
@@ -393,7 +393,7 @@ function drawChart(t) {
   const svg = $('chart');
   const W = svg.clientWidth, H = svg.clientHeight;
   if (!W || !H) return;
-  const s = series();
+  const s = series(), DAYS = s.days;
   const max = Math.max(10, ...ids.map((p) => s[p][DAYS - 1]));
   const L = 6, R = 62, T = 12, B = 22, w = W - L - R, h = H - T - B;
   const x = (i) => L + (i * w) / (DAYS - 1);
