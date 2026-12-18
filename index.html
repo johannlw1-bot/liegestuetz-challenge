@@ -3,116 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F2423">
+<meta name="theme-color" content="#0B0D12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Challenge">
 <title>Liegestütz-Challenge 2027</title>
-<meta name="claude:search" content="A two-person push-up challenge app for the year 2027. Each player logs push-ups with quick buttons or a number field and sees the live score and gap to the rival on a split teal and orange screen. A history view lists every log by day with edit and delete. Also known as a push-up tracker, workout duel or fitness leaderboard.">
-
+<meta name="claude:search" content="A push-up challenge app for four friends for the year 2027. Each player logs push-ups with quick buttons or a number field and sees a live ranking of the others above their own big total in their player color. A history view lists every log by day with edit and delete. Also known as a push-up tracker, workout leaderboard or fitness challenge.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --top:#0F2423; --topAc:#19C7C1; --topSub:#9FC9C7;
-  --bot:#FF6A1A; --ink:#0B0B0C; --sub:#3B1704; --lead:#F5F5F4;
-  --logBg:#0B0B0C; --card:#1A1A1A; --muted:#A9A9B2; --danger:#FF8A8A;
+  --bg:#0B0D12; --card:#12151C; --field:#161A22; --line:#222734;
+  --text:#F2F3F5; --muted:#8A8F9C; --dim:#5D6372;
+  --me:#FF6B2C; --meTint:rgba(255,107,44,.14); --ink:#0B0D12; --danger:#FF8A8A;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --cond:'Barlow Condensed','Barlow',system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:var(--top);font-family:Outfit,system-ui,-apple-system,sans-serif;color:#F5F5F4}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:var(--bg);font-family:Barlow,system-ui,-apple-system,sans-serif;color:var(--text)}
 html.lock,html.lock body{overflow:hidden}
 html.lock body{position:fixed;inset:0;width:100%}
 button,input{font-family:inherit}
-button{touch-action:manipulation}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 input[type=number]{-moz-appearance:textfield}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-:focus-visible{outline:3px solid #F5F5F4;outline-offset:2px}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.cond{font-family:var(--cond)}
 
 /* ---------- Wer bist du ---------- */
-#setup{position:fixed;inset:0;touch-action:none;padding:calc(64px + var(--st)) 24px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px;background:#0B0B0C}
-#setup .kicker{font-size:15px;font-weight:600;color:#A9A9B2}
-#setup h1{margin:0 0 18px;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:-1px;color:#F5F5F4}
-#setup button{height:88px;border-radius:28px;border:0;font-size:26px;font-weight:800;text-align:left;padding:0 26px;display:flex;align-items:center;justify-content:space-between}
-#setup button.a{background:#FF6A1A;color:#0B0B0C}
-#setup button.b{background:#19C7C1;color:#0B0B0C}
-#setup p{margin:auto 0 0;font-size:14px;color:#A9A9B2}
+#setup{position:fixed;inset:0;touch-action:none;padding:calc(56px + var(--st)) 20px calc(32px + var(--sb));display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+#setup .kicker{font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
+#setup h1{margin:0 0 14px;font-family:var(--cond);font-size:46px;line-height:1;font-weight:800;text-transform:uppercase}
+#setup button{height:68px;border-radius:14px;border:0;background:var(--card);color:var(--text);font-family:var(--cond);font-size:26px;font-weight:700;text-transform:uppercase;text-align:left;padding:0 20px 0 0;display:flex;align-items:center;gap:16px;overflow:hidden}
+#setup button i{width:8px;align-self:stretch}
+#setup button span{flex:1}
+#setup p{margin:auto 0 0;font-size:14px;color:var(--muted)}
 
 /* ---------- Startseite ---------- */
-#home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;background:var(--bot);overflow:hidden}
-.top{position:relative;flex:0 0 auto;height:clamp(250px,38dvh,360px);padding:calc(56px + var(--st)) 24px 40px;background:var(--top);display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
-.topbar{position:absolute;left:24px;right:20px;top:calc(12px + var(--st));display:flex;align-items:center;justify-content:space-between;height:44px}
-.topbar span{font-size:14px;font-weight:600;color:var(--topSub)}
-.histbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--ink);color:var(--bot);display:flex;align-items:center;justify-content:center}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.top .name{font-size:18px;font-weight:600;color:var(--topAc)}
-.top .today{font-size:14px;color:var(--topSub)}
-.big{font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-.top .big{font-size:84px;letter-spacing:-3px;color:var(--topAc)}
-.badgewrap{position:relative;z-index:2;height:0;display:flex;justify-content:center}
-.badge{transform:translateY(-50%);display:flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:var(--ink);color:#fff;font-size:20px;font-weight:800;box-shadow:0 0 0 4px var(--lead);white-space:nowrap;transition:box-shadow .3s}
-.badge svg{color:var(--lead)}
-.badge svg{flex-shrink:0;transition:transform .3s}
-.badge.down svg{transform:rotate(180deg)}
-.badge.tie svg{display:none}
-.badge.pulse{animation:pulse .9s ease-out}
-@keyframes pulse{0%{transform:translateY(-50%) scale(1)}30%{transform:translateY(-50%) scale(1.15)}100%{transform:translateY(-50%) scale(1)}}
-.bottom{flex:1;min-height:0;padding:44px 24px calc(20px + var(--sb));color:var(--ink);display:flex;flex-direction:column;gap:4px}
-.bottom .name{font-size:18px;font-weight:700}
-.bottom .today{font-size:14px;font-weight:500;color:var(--sub)}
-.bottom .big{font-size:96px;letter-spacing:-4px}
-.bottom .big.bump{animation:bump .35s ease-out}
-@keyframes bump{50%{transform:scale(1.06)}}
-.spacer{flex:1;min-height:12px}
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.quick button{height:56px;border-radius:28px;border:0;background:var(--ink);color:var(--bot);font-size:18px;font-weight:700;transition:transform .1s}
+#home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;gap:12px;padding:calc(10px + var(--st)) 16px calc(22px + var(--sb));background:var(--bg);overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px;flex-shrink:0}
+.topbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+.iconbtn,.back{width:44px;height:44px;border-radius:12px;border:0;background:var(--field);color:var(--text);display:flex;align-items:center;justify-content:center;position:relative}
+.status{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:4px;background:#FF5A5A;display:none}
+.status.off{display:block}
+.chartcard{flex:1 1 auto;min-height:120px;background:var(--card);border-radius:18px;padding:12px 8px 6px 10px;display:flex}
+#chart{flex:1;min-width:0;display:block}
+.board{flex-shrink:0;background:var(--card);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.board .head,.board .rowp{display:flex;align-items:center;gap:8px}
+.board .head{padding:2px 12px 4px 17px;font-family:var(--cond);font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+.rowp{height:46px;padding-right:12px;border-radius:12px}
+.rowp.me{background:var(--meTint)}
+.rowp .bar{width:5px;align-self:stretch;border-radius:3px}
+.c-pos{width:18px;font-family:var(--cond);font-size:22px;font-weight:700;color:var(--muted)}
+.rowp.me .c-pos{color:var(--me)}
+.c-name{flex:1;min-width:0;font-family:var(--cond);font-size:20px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.rowp.me .c-name{font-weight:700}
+.c-today{width:44px;text-align:right;font-family:var(--cond);font-size:15px;font-weight:600;color:var(--muted)}
+.c-tot{width:62px;text-align:right;font-family:var(--cond);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.c-gap{width:44px;text-align:right;font-family:var(--cond);font-size:16px;font-weight:600;color:var(--muted)}
+.rowp.me .c-gap{color:var(--me)}
+.rowp.flash{animation:flash .8s ease-out}
+@keyframes flash{0%{background:var(--me)}100%{background:var(--meTint)}}
+.quick{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{height:58px;border-radius:14px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:24px;font-weight:700;transition:transform .1s}
 .quick button:active,.send:active{transform:scale(.94)}
-#addForm{margin-top:10px;display:flex;align-items:center;height:64px;padding:6px 6px 6px 22px;border-radius:32px;background:var(--ink)}
-#amount{flex:1;min-width:0;height:52px;border:0;background:transparent;color:#fff;font-size:18px;font-weight:600}
-#amount::placeholder{color:#FFFFFF99}
+#addForm{flex-shrink:0;display:flex;align-items:center;height:58px;padding:5px 5px 5px 18px;border-radius:14px;background:var(--field)}
+#amount{flex:1;min-width:0;height:48px;border:0;background:transparent;color:#fff;font-size:18px;font-weight:600}
+#amount::placeholder{color:#FFFFFF80}
 #amount:focus{outline:none}
-#addForm:focus-within{box-shadow:0 0 0 3px #F5F5F4}
-.send{height:52px;flex-shrink:0;padding:0 20px;border-radius:26px;border:0;background:var(--bot);color:var(--ink);font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;transition:transform .1s}
+#addForm:focus-within{box-shadow:0 0 0 2px var(--me)}
+.send{height:48px;flex-shrink:0;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:transform .1s}
 
 /* ---------- Verlauf ---------- */
-#log{min-height:100dvh;background:var(--logBg);padding:calc(16px + var(--st)) 20px calc(32px + var(--sb));display:flex;flex-direction:column;gap:18px}
-#log header{display:flex;align-items:center;gap:12px;padding-top:4px}
-.back{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:#F5F5F4;display:flex;align-items:center;justify-content:center}
-#log h1{margin:0;font-size:26px;font-weight:700}
-.summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:18px 20px;border-radius:24px;background:var(--bot);color:var(--ink)}
-.summary .lbl{font-size:14px;font-weight:600;color:var(--sub)}
-.summary .big{font-size:44px;letter-spacing:-1.5px}
-.summary .stats{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;color:var(--sub);text-align:right}
+#log{min-height:100%;background:var(--bg);padding:calc(14px + var(--st)) 16px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px}
+#log header{display:flex;align-items:center;gap:12px}
+#log h1{margin:0;font-family:var(--cond);font-size:30px;font-weight:800;text-transform:uppercase}
+.summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:inset 5px 0 0 var(--me)}
+.summary .lbl{font-family:var(--cond);font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.summary .big{font-family:var(--cond);font-size:48px;font-weight:800;line-height:1;color:var(--me)}
+.summary .stats{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--cond);font-size:16px;font-weight:600;color:var(--muted);text-align:right}
 .group{display:flex;flex-direction:column;gap:6px}
-.ghead{display:flex;justify-content:space-between;padding:0 4px;font-size:14px;font-weight:600;color:var(--muted)}
-.entry{display:flex;align-items:center;gap:4px;min-height:56px;padding:6px 6px 6px 18px;border-radius:18px;background:var(--card)}
-.entry .amt{flex:1;font-size:18px;font-weight:700}
-.entry .time{font-size:14px;font-weight:500;color:var(--muted)}
-.icon{width:44px;height:44px;border:0;border-radius:14px;background:transparent;color:#C9C9D1;display:flex;align-items:center;justify-content:center}
+.ghead{display:flex;justify-content:space-between;padding:0 4px;font-family:var(--cond);font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.entry{display:flex;align-items:center;gap:4px;min-height:54px;padding:5px 6px 5px 16px;border-radius:14px;background:var(--card)}
+.entry .amt{flex:1;font-family:var(--cond);font-size:24px;font-weight:700}
+.entry .time{font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
+.entry.saving{opacity:.55}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#C9CCD4;display:flex;align-items:center;justify-content:center}
 .icon.del{color:var(--danger)}
-.confirm{height:44px;padding:0 14px;border-radius:14px;border:0;background:var(--danger);color:#2A0505;font-size:15px;font-weight:700}
-.entry.editing{padding-left:12px;gap:8px;box-shadow:inset 0 0 0 2px var(--bot)}
-.entry.editing input{width:86px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;padding:0 12px;font-size:18px;font-weight:700}
+.confirm{height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--danger);color:#2A0505;font-family:var(--cond);font-size:18px;font-weight:700}
+.entry.editing{padding-left:10px;gap:8px;box-shadow:inset 0 0 0 2px var(--me)}
+.entry.editing input{width:86px;height:44px;border-radius:10px;border:0;background:var(--field);color:#fff;padding:0 12px;font-family:var(--cond);font-size:22px;font-weight:700}
 .entry.editing .time{flex:1}
-.save{height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--bot);color:var(--ink);font-size:15px;font-weight:700}
+.save{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:18px;font-weight:700;text-transform:uppercase}
 .empty{padding:40px 12px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
-.switch{margin-top:8px;align-self:center;background:transparent;border:0;color:var(--muted);font-size:14px;text-decoration:underline;padding:12px;min-height:44px}
 
 /* ---------- Hinweise ---------- */
-#toast{position:fixed;left:50%;top:calc(68px + var(--st));transform:translate(-50%,-20px);opacity:0;pointer-events:none;max-width:calc(100% - 40px);padding:14px 20px;border-radius:18px;background:#F5F5F4;color:var(--ink);font-size:16px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;z-index:10;text-align:center}
+#toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-16px);opacity:0;pointer-events:none;max-width:calc(100% - 40px);padding:12px 18px;border-radius:12px;background:var(--text);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;z-index:10;text-align:center;text-transform:uppercase;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translate(-50%,16px)}
 
 @media (max-height:700px){
-  .top .big{font-size:64px}.bottom .big{font-size:76px}
-  .top{padding-bottom:34px}
+  .rowp{height:40px}.c-tot{font-size:22px}.quick button,#addForm{height:52px}.send{height:42px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -125,49 +124,42 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 <section id="setup" class="hidden" aria-labelledby="setupTitle">
   <span class="kicker">Liegestütz-Challenge 2027</span>
   <h1 id="setupTitle">Wer bist du?</h1>
-  <button class="a" data-me="johann">Johann <span aria-hidden="true">→</span></button>
-  <button class="b" data-me="christopher">Christopher <span aria-hidden="true">→</span></button>
-  <p>Das wird nur einmal gefragt und auf diesem Handy gespeichert.</p>
+  <div id="setupButtons" style="display:flex;flex-direction:column;gap:10px"></div>
+  <p>Das wird nur einmal gefragt und lässt sich danach nicht mehr ändern.</p>
 </section>
 
 <!-- Startseite -->
 <main id="home" class="hidden">
-  <section class="top">
-    <div class="topbar">
-      <span id="dayLabel">Challenge 2027</span>
-      <button id="openLog" class="histbtn" aria-label="Verlauf öffnen">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-      </button>
-    </div>
-    <div class="row"><span class="name" id="rivalName">…</span><span class="today" id="rivalToday">heute +0</span></div>
-    <span class="big" id="rivalTotal">0</span>
-  </section>
-
-  <div class="badgewrap">
-    <span class="badge tie" id="badge" role="status" aria-live="polite">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-      <span id="badgeText">Gleichstand</span>
-    </span>
+  <div class="topbar">
+    <span id="dayLabel">Challenge 2027</span>
+    <button id="openLog" class="iconbtn" aria-label="Verlauf öffnen">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      <span class="status" id="status" title="Keine Verbindung"></span>
+    </button>
   </div>
 
-  <section class="bottom">
-    <div class="row"><span class="name" id="meName">Du</span><span class="today" id="meToday">heute +0</span></div>
-    <span class="big" id="meTotal">0</span>
-    <div class="spacer"></div>
-    <div class="quick">
-      <button data-add="10">+10</button>
-      <button data-add="20">+20</button>
-      <button data-add="25">+25</button>
-      <button data-add="50">+50</button>
-    </div>
-    <form id="addForm" autocomplete="off">
-      <label for="amount" class="sr">Eigene Anzahl</label>
-      <input id="amount" type="number" inputmode="numeric" min="1" max="500" placeholder="Eigene Anzahl" enterkeyhint="send">
-      <button type="submit" class="send">Senden
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
-    </form>
+  <section class="chartcard" aria-label="Rennen der letzten 14 Tage">
+    <svg id="chart" role="img" aria-label="Gesamtstand der letzten 14 Tage"></svg>
   </section>
+
+  <section class="board" aria-label="Rangliste">
+    <div class="head"><span style="width:18px">#</span><span style="flex:1">Spieler</span><span style="width:44px;text-align:right">Heute</span><span style="width:62px;text-align:right">Gesamt</span><span style="width:44px;text-align:right">Abst.</span></div>
+    <div id="ranking"></div>
+  </section>
+
+  <div class="quick">
+    <button data-add="10">+10</button>
+    <button data-add="20">+20</button>
+    <button data-add="25">+25</button>
+    <button data-add="50">+50</button>
+  </div>
+  <form id="addForm" autocomplete="off">
+    <label for="amount" class="sr">Eigene Anzahl</label>
+    <input id="amount" type="number" inputmode="numeric" min="1" max="500" placeholder="Eigene Anzahl" enterkeyhint="send">
+    <button type="submit" class="send">Senden
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
 </main>
 
 <!-- Verlauf -->
@@ -186,25 +178,33 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
     <div class="stats"><span id="sumAvg">Ø 0 pro Tag</span><span id="sumBest">Bester Tag: 0</span></div>
   </div>
   <div id="groups"></div>
-  <button class="switch" id="switchUser">Nicht du? Person wechseln</button>
 </section>
 
 <div id="toast"></div>
 
+<script>
+/* Ist dieses Handy schon einer Person zugeordnet, ändert ein ?ich= im Link nichts mehr. */
+try {
+  var storedMe = localStorage.getItem('lc_me');
+  if (storedMe && /[?&]ich=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+} catch (e) {}
+</script>
+
 <script type="module">
 /* =========================================================
-   EINSTELLUNGEN – hier eure Supabase-Daten eintragen.
-   Leer lassen = Demo-Modus (nur auf diesem Gerät, zum Testen).
+   EINSTELLUNGEN
    ========================================================= */
 const CONFIG = {
   SUPABASE_URL: 'https://efdfmbhpxieahvqzlqvt.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_zQZdvEIrrgnwIcqJkVm0zw_5qAYnsrh',   // der "anon public" bzw. "publishable" Key aus Supabase
-  PLAYERS: { johann: 'Johann', christopher: 'Christopher' },
-  // Farbe jedes Spielers: color = Hauptfarbe, sub = Schrift auf der Hauptfarbe,
-  // dark = Hintergrund, wenn er oben steht, soft = kleine Schrift oben
+  SUPABASE_ANON_KEY: 'sb_publishable_zQZdvEIrrgnwIcqJkVm0zw_5qAYnsrh',   // der "publishable" Key aus Supabase
+  // Reihenfolge = Reihenfolge auf "Wer bist du?"
+  PLAYERS: { johann: 'Johann', christopher: 'Christopher', moritz: 'Moritz', leon: 'Leon' },
+  // color = Spielerfarbe, tint = zarte Hinterlegung der eigenen Zeile
   COLORS: {
-    johann:      { color: '#FF6A1A', sub: '#3B1704', dark: '#2A1408', soft: '#F2B48F' },
-    christopher: { color: '#19C7C1', sub: '#08403E', dark: '#0F2423', soft: '#9FC9C7' },
+    johann:      { color: '#FF6B2C', tint: 'rgba(255,107,44,.14)' },
+    christopher: { color: '#2EC4B6', tint: 'rgba(46,196,182,.14)' },
+    moritz:      { color: '#9B87F5', tint: 'rgba(155,135,245,.16)' },
+    leon:        { color: '#F5C542', tint: 'rgba(245,197,66,.14)' },
   },
   START: new Date(2027, 0, 1),   // 1. Jänner 2027, 00:00
   END:   new Date(2028, 0, 1),   // 1. Jänner 2028, 00:00
@@ -218,7 +218,8 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const ids = Object.keys(CONFIG.PLAYERS);
-const other = (p) => ids.find((x) => x !== p);
+const others = (p) => ids.filter((x) => x !== p);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let toastTimer;
 function toast(msg) {
@@ -229,18 +230,19 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 function buzz() { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
-
-/* ---------- Wer benutzt die App? ---------- */
 function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
 function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-const urlMe = new URLSearchParams(location.search).get('ich');
-if (urlMe && CONFIG.PLAYERS[urlMe.toLowerCase()]) store('lc_me', urlMe.toLowerCase());
+/* ---------- Wer benutzt die App? (einmalig, danach fix) ---------- */
 let me = load('lc_me');
-if (!CONFIG.PLAYERS[me]) me = null;
+if (!CONFIG.PLAYERS[me]) {
+  me = null;
+  const urlMe = (new URLSearchParams(location.search).get('ich') || '').toLowerCase();
+  if (CONFIG.PLAYERS[urlMe]) { me = urlMe; store('lc_me', me); }
+}
 
 /* ---------- Datenspeicher ---------- */
-const useSupabase = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== 'HIER_KEY_EINFUEGEN');
+const useSupabase = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== 'HIER' + '_KEY_EINFUEGEN');
 let api;
 
 if (useSupabase) {
@@ -248,13 +250,14 @@ if (useSupabase) {
   const client = () => sbPromise || (sbPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
     .then(({ createClient }) => createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY))
     .catch((e) => { sbPromise = null; throw e; }));
+  let channel = null;
   api = {
     async all() {
       const sb = await client();
       let rows = [], from = 0;
       for (;;) {
         const { data, error } = await sb.from('logs').select('id,person,amount,created_at')
-          .order('created_at', { ascending: true }).range(from, from + 999);
+          .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
         if (error) throw error;
         rows = rows.concat(data);
         if (data.length < 1000) break;
@@ -262,9 +265,9 @@ if (useSupabase) {
       }
       return rows;
     },
-    async add(person, amount) {
+    async add(person, amount, id, created_at) {
       const sb = await client();
-      const { data, error } = await sb.from('logs').insert({ person, amount }).select().single();
+      const { data, error } = await sb.from('logs').insert({ id, person, amount, created_at }).select().single();
       if (error) throw error;
       return data;
     },
@@ -278,49 +281,68 @@ if (useSupabase) {
       const { error } = await sb.from('logs').delete().eq('id', id);
       if (error) throw error;
     },
-    live(onChange) {
-      client().then((sb) => sb.channel('logs-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, onChange)
-        .subscribe((status) => { if (status === 'SUBSCRIBED') refresh(); })).catch(() => {});
+    live(onChange, onStatus) {
+      client().then((sb) => {
+        if (channel) sb.removeChannel(channel);
+        channel = sb.channel('logs-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, onChange)
+          .subscribe((status) => onStatus(status));
+      }).catch(() => onStatus('ERROR'));
     },
   };
 } else {
-  // Demo: alles nur lokal auf diesem Gerät, der Gegner hat ein paar Beispiel-Einträge
-  const KEY = 'lc_demo_logs';
+  // Demo: alles nur lokal auf diesem Gerät, die anderen haben ein paar Beispiel-Einträge
+  const KEY = 'lc_demo_logs4';
   const read = () => { try { return JSON.parse(load(KEY) || '[]'); } catch (e) { return []; } };
   const write = (rows) => store(KEY, JSON.stringify(rows));
   const seed = () => {
     if (load(KEY)) return;
     const rows = [], now = Date.now();
-    const rival = other(me || ids[0]);
-    [40, 25, 60, 30, 50, 20, 45].forEach((a, i) => {
-      rows.push({ id: 'd' + i, person: rival, amount: a, created_at: new Date(now - (i * 0.6 + 0.2) * 86400000).toISOString() });
-    });
+    others(me).forEach((p, k) => [40, 25, 60, 30, 50].slice(0, 3 + k).forEach((a, i) => {
+      rows.push({ id: `d${k}-${i}`, person: p, amount: a + k * 5, created_at: new Date(now - (i * 0.6 + 0.2) * 86400000).toISOString() });
+    }));
     write(rows);
   };
   api = {
-    async all() { if (me) seed(); return read().sort((a, b) => a.created_at.localeCompare(b.created_at)); },
-    async add(person, amount) {
-      const row = { id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), person, amount, created_at: new Date().toISOString() };
+    async all() { if (me) seed(); return read(); },
+    async add(person, amount, id, created_at) {
+      const row = { id, person, amount, created_at };
       write([...read(), row]);
       return row;
     },
     async update(id, amount) { write(read().map((r) => (r.id === id ? { ...r, amount } : r))); },
     async remove(id) { write(read().filter((r) => r.id !== id)); },
-    live() {},
+    live(onChange, onStatus) { onStatus('SUBSCRIBED'); },
   };
 }
 
-/* ---------- Zustand ---------- */
-let logs = [];
+/* ---------- Zustand ----------
+   serverLogs   = letzter Stand vom Server
+   pendingAdds  = eigene Einträge, die noch gespeichert werden
+   pendingDel   = Einträge, die gerade gelöscht werden
+   pendingEdit  = Einträge, die gerade geändert werden
+   So kann ein Neuladen nie einen frischen Eintrag "verschlucken". */
+let serverLogs = [];
+const pendingAdds = new Map();
+const pendingDel = new Set();
+const pendingEdit = new Map();
 let editingId = null;
 let confirmId = null, confirmTimer;
-const shown = { me: 0, rival: 0 };
+let lastRank = null;
 
+function logs() {
+  const out = [];
+  for (const l of serverLogs) {
+    if (pendingDel.has(l.id)) continue;
+    out.push(pendingEdit.has(l.id) ? { ...l, amount: pendingEdit.get(l.id) } : l);
+  }
+  for (const l of pendingAdds.values()) if (!out.some((x) => x.id === l.id)) out.push(l);
+  return out.sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
 function counted() {
-  const now = new Date();
-  if (now < CONFIG.START) return logs; // Testphase vor dem Start: alles zählt
-  return logs.filter((l) => { const d = new Date(l.created_at); return d >= CONFIG.START && d < CONFIG.END; });
+  const all = logs();
+  if (new Date() < CONFIG.START) return all;   // Aufwärmrunde vor dem Start: alles zählt
+  return all.filter((l) => { const d = new Date(l.created_at); return d >= CONFIG.START && d < CONFIG.END; });
 }
 function totals() {
   const today = dayKey(new Date());
@@ -333,30 +355,13 @@ function totals() {
   });
   return t;
 }
-function leader(t) {
-  const a = t[me].total, b = t[other(me)].total;
-  return a === b ? null : a > b ? me : other(me);
+function standings(t) {
+  // Rang = 1 + Anzahl der Spieler mit mehr Liegestützen (Gleichstand = gleicher Platz)
+  return ids.map((p) => ({ p, ...t[p], rank: 1 + ids.filter((q) => t[q].total > t[p].total).length }))
+    .sort((a, b) => b.total - a.total || ids.indexOf(a.p) - ids.indexOf(b.p));
 }
 
 /* ---------- Anzeige: Startseite ---------- */
-function animateNumber(el, key, to) {
-  const from = shown[key];
-  shown[key] = to;
-  setBigSize(el, to);
-  if (reduceMotion.matches || from === to) { el.textContent = fmt(to); return; }
-  const t0 = performance.now(), dur = 550;
-  const step = (t) => {
-    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmt(Math.round(from + (to - from) * e));
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-function setBigSize(el, n) {
-  const len = fmt(n).length;
-  el.style.fontSize = len >= 7 ? '64px' : len === 6 ? (el.id === 'meTotal' ? '80px' : '70px') : '';
-}
-
 function dayLabel() {
   const now = new Date();
   if (now < CONFIG.START) {
@@ -364,26 +369,89 @@ function dayLabel() {
     return `Challenge 2027 · Start in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`;
   }
   if (now >= CONFIG.END) return 'Challenge 2027 · beendet';
-  const n = Math.floor((startOfDay(now) - CONFIG.START) / 86400000) + 1;
-  return `Challenge 2027 · Tag ${n}`;
+  return `Challenge 2027 · Tag ${Math.floor((startOfDay(now) - CONFIG.START) / 86400000) + 1}`;
 }
 
-function renderHome() {
-  const t = totals(), rv = other(me);
-  $('dayLabel').textContent = dayLabel();
-  $('rivalName').textContent = CONFIG.PLAYERS[rv];
-  $('meName').textContent = 'Du · ' + CONFIG.PLAYERS[me];
-  $('rivalToday').textContent = 'heute +' + fmt(t[rv].today);
-  $('meToday').textContent = 'heute +' + fmt(t[me].today);
-  animateNumber($('rivalTotal'), 'rival', t[rv].total);
-  animateNumber($('meTotal'), 'me', t[me].total);
+const CROWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Führt"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5L3 7z"/></svg>';
 
-  const badge = $('badge'), diff = Math.abs(t[me].total - t[rv].total), lead = leader(t);
-  badge.classList.remove('down', 'tie');
-  document.documentElement.style.setProperty('--lead', lead ? CONFIG.COLORS[lead].color : '#F5F5F4');
-  if (!lead) { badge.classList.add('tie'); $('badgeText').textContent = 'Gleichstand'; }
-  else if (lead === me) $('badgeText').textContent = `Du führst mit ${fmt(diff)}`;
-  else { badge.classList.add('down'); $('badgeText').textContent = `${CONFIG.PLAYERS[rv]} führt mit ${fmt(diff)}`; }
+/* ---------- Rennen-Diagramm: Gesamtstand der letzten 14 Tage ---------- */
+const DAYS = 14;
+function series() {
+  const today = startOfDay(new Date());
+  const ends = [];
+  for (let i = DAYS - 1; i >= 0; i--) ends.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + 1));
+  const out = {};
+  ids.forEach((p) => (out[p] = ends.map(() => 0)));
+  for (const l of counted()) {
+    if (!out[l.person]) continue;
+    const t = new Date(l.created_at);
+    for (let i = 0; i < ends.length; i++) if (t < ends[i]) out[l.person][i] += l.amount;
+  }
+  return out;
+}
+function drawChart(t) {
+  const svg = $('chart');
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const s = series();
+  const max = Math.max(10, ...ids.map((p) => s[p][DAYS - 1]));
+  const L = 6, R = 62, T = 12, B = 22, w = W - L - R, h = H - T - B;
+  const x = (i) => L + (i * w) / (DAYS - 1);
+  const y = (v) => T + h - (v / (max * 1.05)) * h;
+  let out = '';
+  for (const f of [0, 0.5, 1]) out += `<line x1="${L}" y1="${(T + h * f).toFixed(1)}" x2="${L + w}" y2="${(T + h * f).toFixed(1)}" stroke="#222734" stroke-width="1" stroke-dasharray="2 5"/>`;
+  // Eigene Linie zuletzt zeichnen, damit sie oben liegt
+  const order = ids.filter((p) => p !== me).concat(me);
+  const ends = [];
+  for (const p of order) {
+    const pts = s[p].map((v, i) => [x(i), y(v)]);
+    const d = 'M' + pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' L');
+    out += `<path d="${d}" fill="none" stroke="${CONFIG.COLORS[p].color}" stroke-width="${p === me ? 4 : 2.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    ends.push({ p, ex: pts[DAYS - 1][0], ey: pts[DAYS - 1][1], tot: t[p].total });
+  }
+  // Beschriftungen am Linienende, ohne Überlappung
+  ends.sort((a, b) => a.ey - b.ey);
+  let prev = -99;
+  for (const e of ends) { e.ly = Math.min(Math.max(e.ey, prev + 22), T + h + 6); prev = e.ly; }
+  for (let i = ends.length - 2; i >= 0; i--) if (ends[i].ly > ends[i + 1].ly - 22) ends[i].ly = ends[i + 1].ly - 22;
+  for (const e of ends) {
+    const c = CONFIG.COLORS[e.p].color;
+    out += `<line x1="${e.ex.toFixed(1)}" y1="${e.ey.toFixed(1)}" x2="${(e.ex + 14).toFixed(1)}" y2="${e.ly.toFixed(1)}" stroke="${c}" stroke-width="1.5" opacity=".6"/>`
+      + `<circle cx="${e.ex.toFixed(1)}" cy="${e.ey.toFixed(1)}" r="4.5" fill="${c}" stroke="#12151C" stroke-width="2"/>`
+      + `<circle cx="${(e.ex + 24).toFixed(1)}" cy="${e.ly.toFixed(1)}" r="10" fill="${c}"/>`
+      + `<text x="${(e.ex + 24).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" font-weight="800" fill="#0B0D12">${esc(CONFIG.PLAYERS[e.p][0])}</text>`
+      + `<text x="${(e.ex + 38).toFixed(1)}" y="${(e.ly + 5).toFixed(1)}" font-family="Barlow Condensed, sans-serif" font-size="15" font-weight="700" fill="#F2F3F5">${fmt(e.tot)}</text>`;
+  }
+  out += `<text x="${L}" y="${H - 4}" font-family="Barlow, sans-serif" font-size="11" fill="#5D6372">vor 14 Tagen</text>`
+    + `<text x="${L + w}" y="${H - 4}" text-anchor="end" font-family="Barlow, sans-serif" font-size="11" fill="#5D6372">heute</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', 'Gesamtstand der letzten 14 Tage: ' + ids.map((p) => `${CONFIG.PLAYERS[p]} ${t[p].total}`).join(', '));
+  svg.innerHTML = out;
+}
+const chartObserver = new ResizeObserver(() => { if (currentView === 'home') drawChart(totals()); });
+chartObserver.observe($('chart'));
+
+function renderHome() {
+  const t = totals(), st = standings(t), mine = st.find((s) => s.p === me);
+  $('dayLabel').textContent = dayLabel();
+  const anyPoints = st.some((s) => s.total > 0);
+  $('ranking').innerHTML = st.map((s) => {
+    const isMe = s.p === me;
+    const diff = s.total - mine.total;
+    const gap = isMe ? '—' : diff === 0 ? '±0' : (diff > 0 ? '+' : '−') + fmt(Math.abs(diff));
+    const lead = anyPoints && s.rank === 1;
+    const c = CONFIG.COLORS[s.p].color;
+    return `<div class="rowp${isMe ? ' me' : ''}" data-p="${s.p}">
+      <span class="bar" style="background:${c}"></span>
+      <span class="c-pos">${s.rank}</span>
+      <span class="c-name">${isMe ? 'Du' : esc(CONFIG.PLAYERS[s.p])}${lead ? ` <span style="color:${c};display:flex">${CROWN}</span>` : ''}</span>
+      <span class="c-today">+${fmt(s.today)}</span>
+      <span class="c-tot">${fmt(s.total)}</span>
+      <span class="c-gap">${gap}</span>
+    </div>`;
+  }).join('');
+  drawChart(t);
+  return mine.rank;
 }
 
 /* ---------- Anzeige: Verlauf ---------- */
@@ -400,7 +468,6 @@ function groupTitle(key) {
   if (diff === 1) return 'Gestern';
   return label;
 }
-function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 function renderLog() {
   const mine = counted().filter((l) => l.person === me);
@@ -424,6 +491,10 @@ function renderLog() {
   $('sumAvg').textContent = `Ø ${fmt(Math.round(total / days))} pro Tag`;
   $('sumBest').textContent = `Bester Tag: ${fmt(best)}`;
 
+  // Ein gerade offenes Eingabefeld nicht neu aufbauen (sonst springt die Tastatur weg)
+  const active = document.activeElement;
+  if (editingId && active && active.closest && active.closest('.entry.editing')) return;
+
   const keys = [...byDay.keys()].sort().reverse();
   if (!keys.length) {
     $('groups').innerHTML = '<div class="empty">Noch nichts geloggt.<br>Zeit für die ersten Liegestütze.</div>';
@@ -444,6 +515,7 @@ function renderLog() {
 function entryHtml(l) {
   const time = new Date(l.created_at).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
   const id = esc(l.id);
+  const saving = pendingAdds.has(l.id) || pendingEdit.has(l.id);
   if (l.id === editingId) {
     return `<form class="entry editing" data-edit="${id}">
       <label for="e-${id}" class="sr">Anzahl bearbeiten</label>
@@ -455,30 +527,29 @@ function entryHtml(l) {
   const del = l.id === confirmId
     ? `<button class="confirm" data-act="del" data-id="${id}">Löschen?</button>`
     : `<button class="icon del" data-act="del" data-id="${id}" aria-label="Eintrag +${l.amount} löschen">${ICON_TRASH}</button>`;
-  return `<div class="entry">
-    <span class="amt">+${fmt(l.amount)} <span class="time">· ${time}</span></span>
+  return `<div class="entry${saving ? ' saving' : ''}">
+    <span class="amt">+${fmt(l.amount)} <span class="time">· ${time}${saving ? ' · speichert …' : ''}</span></span>
     <button class="icon" data-act="edit" data-id="${id}" aria-label="Eintrag +${l.amount} bearbeiten">${ICON_PEN}</button>
     ${del}
   </div>`;
 }
 
 /* ---------- Ansichten ---------- */
+let currentView = null;
 function applyColors() {
   if (!me) return;
-  const m = CONFIG.COLORS[me], r = CONFIG.COLORS[other(me)], st = document.documentElement.style;
-  st.setProperty('--bot', m.color); st.setProperty('--sub', m.sub);
-  st.setProperty('--top', r.dark); st.setProperty('--topAc', r.color); st.setProperty('--topSub', r.soft);
+  const c = CONFIG.COLORS[me], st = document.documentElement.style;
+  st.setProperty('--me', c.color); st.setProperty('--meTint', c.tint);
 }
 function show(view) {
+  currentView = view;
   applyColors();
-  document.documentElement.classList.toggle('lock', view !== 'log');
+  const root = document.documentElement;
+  root.classList.toggle('lock', view !== 'log');
+  root.classList.toggle('home', view === 'home');
   ['setup', 'home', 'log'].forEach((v) => $(v).classList.toggle('hidden', v !== view));
-  const topColor = me ? CONFIG.COLORS[other(me)].dark : '#0B0B0C';
-  document.querySelector('meta[name=theme-color]').content = view === 'home' ? topColor : '#0B0B0C';
-  const bg = view === 'home' ? topColor : '#0B0B0C';
-  document.documentElement.style.background = bg;
-  document.body.style.background = bg;
-  if (view === 'home') renderHome();
+  
+  if (view === 'home') { lastRank = renderHome(); window.scrollTo(0, 0); }
   if (view === 'log') { window.scrollTo(0, 0); renderLog(); }
 }
 function route() {
@@ -486,82 +557,104 @@ function route() {
   show(location.hash === '#verlauf' ? 'log' : 'home');
 }
 function render() {
-  if (!me) return;
-  if (!$('home').classList.contains('hidden')) renderHome();
-  if (!$('log').classList.contains('hidden')) renderLog();
+  if (currentView === 'home') lastRank = renderHome();
+  if (currentView === 'log') renderLog();
 }
 
-/* ---------- Daten laden ---------- */
-let loading = false, again = false;
+$('setupButtons').innerHTML = ids.map((p) =>
+  `<button data-me="${p}"><i style="background:${CONFIG.COLORS[p].color}"></i><span>${esc(CONFIG.PLAYERS[p])}</span><b aria-hidden="true" style="color:${CONFIG.COLORS[p].color}">→</b></button>`).join('');
+
+/* ---------- Daten laden ----------
+   Startet ein Speichern, während gerade geladen wird, wird das Ergebnis
+   verworfen und neu geladen – so kann kein veralteter Stand gewinnen. */
+let loading = false, again = false, mutations = 0, failedLoads = 0;
 async function refresh() {
   if (loading) { again = true; return; }
   loading = true;
-  try { logs = await api.all(); render(); }
-  catch (e) { console.error(e); toast('Keine Verbindung – Stand evtl. nicht aktuell'); }
-  finally { loading = false; if (again) { again = false; refresh(); } }
+  const startedAt = mutations;
+  try {
+    const rows = await api.all();
+    if (mutations !== startedAt) again = true;   // inzwischen wurde etwas gespeichert: neu laden
+    else { serverLogs = rows; failedLoads = 0; $('status').classList.remove('off'); render(); }
+  } catch (e) {
+    console.error(e);
+    if (++failedLoads === 2) toast('Keine Verbindung – Stand evtl. nicht aktuell');
+    $('status').classList.add('off');
+  } finally {
+    loading = false;
+    if (again) { again = false; refresh(); }
+  }
+}
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
 }
 
 /* ---------- Aktionen ---------- */
-async function addLog(amount) {
+function addLog(amount) {
   amount = Math.round(Number(amount));
   if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return false; }
   if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return false; }
-  const before = leader(totals());
-  const temp = { id: 'tmp' + Date.now(), person: me, amount, created_at: new Date().toISOString() };
-  logs.push(temp);
-  render(); buzz();
-  $('meTotal').classList.remove('bump'); void $('meTotal').offsetWidth; $('meTotal').classList.add('bump');
-  const after = leader(totals());
-  if (after === me && before !== me) {
-    const b = $('badge'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
-    toast(before ? `Überholt! Du liegst vor ${CONFIG.PLAYERS[other(me)]}` : 'Du gehst in Führung!');
+  const entry = { id: newId(), person: me, amount, created_at: new Date().toISOString() };
+  pendingAdds.set(entry.id, entry);
+  const before = lastRank;
+  render();
+  buzz();
+  const row = document.querySelector('.rowp.me');
+  if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+  if (before && lastRank < before) {
+    toast(lastRank === 1 ? 'Du bist jetzt Platz 1!' : `Überholt! Jetzt Platz ${lastRank}`);
   } else toast(`+${fmt(amount)} geloggt`);
-  try {
-    const row = await api.add(me, amount);
-    logs = logs.map((l) => (l.id === temp.id ? row : l));
-  } catch (e) {
-    console.error(e);
-    logs = logs.filter((l) => l.id !== temp.id);
-    render();
-    toast('Speichern fehlgeschlagen – nochmal versuchen');
-    return false;
-  }
+  save(entry);
   return true;
 }
+async function save(entry, tries = 0) {
+  try {
+    const row = await api.add(entry.person, entry.amount, entry.id, entry.created_at);
+    if (!serverLogs.some((l) => l.id === row.id)) serverLogs = [...serverLogs, row];
+    pendingAdds.delete(entry.id);
+    mutations++;
+    render();
+  } catch (e) {
+    // Schon gespeichert (z. B. Antwort verloren gegangen)? Dann ist alles gut.
+    if (e && e.code === '23505') { pendingAdds.delete(entry.id); mutations++; refresh(); return; }
+    if (tries < 3) { setTimeout(() => save(entry, tries + 1), 1500 * (tries + 1)); return; }
+    console.error(e);
+    pendingAdds.delete(entry.id);
+    render();
+    toast(`+${fmt(entry.amount)} nicht gespeichert – keine Verbindung`);
+  }
+}
 
-document.querySelectorAll('#setup [data-me]').forEach((b) => b.addEventListener('click', () => {
+$('setupButtons').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-me]');
+  if (!b) return;
   me = b.dataset.me;
   store('lc_me', me);
-  shown.me = shown.rival = 0;
   location.hash = '';
-  refresh().then(route);
   route();
-}));
+  refresh();
+});
 
 document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addLog(b.dataset.add)));
 
-$('addForm').addEventListener('submit', async (e) => {
+$('addForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const inp = $('amount');
-  if (await addLog(inp.value)) { inp.value = ''; document.activeElement && document.activeElement.blur(); }
+  if (addLog(inp.value)) { inp.value = ''; document.activeElement && document.activeElement.blur(); }
 });
 
 $('openLog').addEventListener('click', () => { editingId = confirmId = null; location.hash = 'verlauf'; });
-$('closeLog').addEventListener('click', () => { if (history.length > 1 && location.hash === '#verlauf') history.back(); else location.hash = ''; });
+$('closeLog').addEventListener('click', () => { if (location.hash === '#verlauf' && history.length > 1) history.back(); else location.hash = ''; });
 window.addEventListener('hashchange', route);
-
-$('switchUser').addEventListener('click', () => {
-  store('lc_me', undefined);
-  me = null;
-  location.hash = '';
-  route();
-});
 
 $('groups').addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const id = btn.dataset.id;
-  if (id.startsWith('tmp')) { toast('Wird noch gespeichert …'); return; }
+  if (pendingAdds.has(id) || pendingEdit.has(id)) { toast('Wird noch gespeichert …'); return; }
   if (btn.dataset.act === 'edit') { editingId = id; confirmId = null; renderLog(); return; }
   if (btn.dataset.act === 'del') {
     if (confirmId !== id) {
@@ -571,11 +664,17 @@ $('groups').addEventListener('click', async (e) => {
       return;
     }
     clearTimeout(confirmTimer);
-    const backup = logs;
-    logs = logs.filter((l) => l.id !== id);
-    confirmId = null; render();
-    try { await api.remove(id); toast('Eintrag gelöscht'); }
-    catch (err) { console.error(err); logs = backup; render(); toast('Löschen fehlgeschlagen'); }
+    confirmId = null;
+    pendingDel.add(id);
+    render();
+    try {
+      await api.remove(id);
+      serverLogs = serverLogs.filter((l) => l.id !== id);
+      toast('Eintrag gelöscht');
+    } catch (err) { console.error(err); toast('Löschen fehlgeschlagen'); }
+    pendingDel.delete(id);
+    mutations++;
+    render();
   }
 });
 
@@ -587,11 +686,18 @@ $('groups').addEventListener('submit', async (e) => {
   const amount = Math.round(Number(form.querySelector('input').value));
   if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return; }
   if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return; }
-  const backup = logs;
-  logs = logs.map((l) => (l.id === id ? { ...l, amount } : l));
-  editingId = null; render();
-  try { await api.update(id, amount); toast('Gespeichert'); }
-  catch (err) { console.error(err); logs = backup; render(); toast('Speichern fehlgeschlagen'); }
+  editingId = null;
+  document.activeElement && document.activeElement.blur();
+  pendingEdit.set(id, amount);
+  render();
+  try {
+    await api.update(id, amount);
+    serverLogs = serverLogs.map((l) => (l.id === id ? { ...l, amount } : l));
+    toast('Gespeichert');
+  } catch (err) { console.error(err); toast('Speichern fehlgeschlagen'); }
+  pendingEdit.delete(id);
+  mutations++;
+  render();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -603,19 +709,32 @@ document.addEventListener('touchmove', (e) => {
   if (document.documentElement.classList.contains('lock')) e.preventDefault();
 }, { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('focusout', () => { if (document.documentElement.classList.contains('lock')) setTimeout(() => window.scrollTo(0, 0), 50); });
+document.addEventListener('focusout', () => {
+  if (document.documentElement.classList.contains('lock')) setTimeout(() => window.scrollTo(0, 0), 50);
+});
 
 /* ---------- Live-Updates ---------- */
 let liveTimer;
-api.live(() => { clearTimeout(liveTimer); liveTimer = setTimeout(refresh, 300); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
-setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
+function connectLive() {
+  api.live(() => { clearTimeout(liveTimer); liveTimer = setTimeout(refresh, 250); }, (status) => {
+    if (status === 'SUBSCRIBED') { $('status').classList.remove('off'); refresh(); }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED' || status === 'ERROR') $('status').classList.add('off');
+  });
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  refresh();
+  if (Date.now() - hiddenAt > 30000) connectLive();   // nach längerer Pause Live-Verbindung erneuern
+  render();                                           // "heute" und Tag aktualisieren
+});
+window.addEventListener('online', () => { refresh(); connectLive(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
 
 route();
 refresh();
+connectLive();
 </script>
 </body>
 </html>
-<style>html.lock:has(#setup.hidden),html.lock:has(#setup.hidden) body{background:var(--bot)!important}</style>
-<style>#switchUser{display:none!important}</style><script>try{if(localStorage.getItem('lc_me')&&/[?&]ich=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}</script>
-<style>.histbtn{color:#F5F5F4!important}#switchUser{display:none!important}</style><script>try{var m=localStorage.getItem('lc_me'),u=new URL(location.href),q=u.searchParams.get('ich');if(m&&q&&q.toLowerCase()!==m){u.searchParams.set('ich',m);history.replaceState(null,'',u.href)}}catch(e){}</script>
