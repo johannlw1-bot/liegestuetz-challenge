@@ -49,8 +49,9 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 
 /* ---------- Startseite ---------- */
 #home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;gap:12px;padding:calc(10px + var(--st)) 16px calc(22px + var(--sb));background:var(--bg);overflow:hidden}
-.topbar{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px;flex-shrink:0}
-.topbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 4px;flex-shrink:0}
+.topbar span b{font-weight:700;color:var(--me)}
+.topbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
 .iconbtn,.back{width:44px;height:44px;border-radius:12px;border:0;background:var(--field);color:var(--text);display:flex;align-items:center;justify-content:center;position:relative}
 .status{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:4px;background:#FF5A5A;display:none}
 .status.off{display:block}
@@ -362,8 +363,14 @@ function standings(t) {
 }
 
 /* ---------- Anzeige: Startseite ---------- */
-function dayLabel() {
-  return 'Push Up Challenge 2027';
+function countdown() {
+  const now = new Date();
+  if (now < CONFIG.START) {
+    const days = Math.ceil((CONFIG.START - startOfDay(now)) / 86400000);
+    return days === 1 ? 'startet morgen' : `startet in ${days} Tagen`;
+  }
+  if (now >= CONFIG.END) return 'beendet';
+  return `Tag ${Math.floor((startOfDay(now) - CONFIG.START) / 86400000) + 1}`;
 }
 
 const CROWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Führt"><path d="M3 7l4 4 5-7 5 7 4-4-2 12H5L3 7z"/></svg>';
@@ -433,7 +440,7 @@ chartObserver.observe($('chart'));
 
 function renderHome() {
   const t = totals(), st = standings(t), mine = st.find((s) => s.p === me);
-  $('dayLabel').textContent = dayLabel();
+  $('dayLabel').innerHTML = `Push Up Challenge 2027 <b>· ${esc(countdown())}</b>`;
   const anyPoints = st.some((s) => s.total > 0);
   $('ranking').innerHTML = st.map((s) => {
     const isMe = s.p === me;
